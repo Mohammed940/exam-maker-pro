@@ -41,7 +41,7 @@ const SUBJECTS = [
   'اللغة العربية', 'الرياضيات', 'التربية الإسلامية', 'التربية المسيحية',
   'اللغة الإنكليزية', 'اللغة الفرنسية', 'العلوم', 'الفيزياء', 'الكيمياء',
   'علم الأحياء', 'الدراسات الاجتماعية', 'التاريخ', 'الجغرافيا',
-  'الفلسفة', 'التربية الوطنية', 'المعلوماتية', 'التربية الفنية',
+  'الفلسفة', 'المعلوماتية', 'التربية الفنية',
   'الموسيقا', 'التربية الرياضية'
 ];
 
@@ -876,7 +876,7 @@ function getOfficialSyrianMark(presetKey, subject) {
       'اللغة العربية': 600, 'الرياضيات': 600, 'العلوم': 400, 'الفيزياء': 400,
       'الكيمياء': 400, 'اللغة الإنكليزية': 400, 'اللغة الفرنسية': 400,
       'التربية الإسلامية': 300, 'التربية المسيحية': 300, 'التاريخ': 200,
-      'الجغرافيا': 200, 'التربية الوطنية': 100
+      'الجغرافيا': 200
     };
     return map[subject] || 400;
   }
@@ -884,7 +884,7 @@ function getOfficialSyrianMark(presetKey, subject) {
     const map = {
       'الرياضيات': 600, 'اللغة العربية': 400, 'الفيزياء': 400, 'الكيمياء': 300,
       'علم الأحياء': 300, 'اللغة الإنكليزية': 300, 'اللغة الفرنسية': 200,
-      'التربية الإسلامية': 200, 'التربية المسيحية': 200, 'التربية الوطنية': 100
+      'التربية الإسلامية': 200, 'التربية المسيحية': 200
     };
     return map[subject] || 400;
   }
@@ -892,7 +892,7 @@ function getOfficialSyrianMark(presetKey, subject) {
     const map = {
       'اللغة العربية': 600, 'الفلسفة': 300, 'التاريخ': 300, 'الجغرافيا': 300,
       'اللغة الإنكليزية': 300, 'اللغة الفرنسية': 200,
-      'التربية الإسلامية': 200, 'التربية المسيحية': 200, 'التربية الوطنية': 100
+      'التربية الإسلامية': 200, 'التربية المسيحية': 200
     };
     return map[subject] || 300;
   }
@@ -1082,7 +1082,7 @@ function getSyrianTemplate(grade, subject) {
     ];
   }
 
-  if (['التاريخ', 'الجغرافيا', 'الفلسفة', 'التربية الوطنية', 'الدراسات الاجتماعية'].includes(subject)) {
+  if (['التاريخ', 'الجغرافيا', 'الفلسفة', 'الدراسات الاجتماعية'].includes(subject)) {
     return [
       { type: 'اختيار من متعدد', weight: 25, text: 'أولاً: اختر الإجابة الصحيحة مما يأتي:' },
       { type: 'علل', weight: 25, text: 'ثانياً: علل ما يأتي تعليلاً علمياً (أو تاريخياً / جغرافياً) دقيقاً:' },
@@ -1402,28 +1402,32 @@ function deleteQuestion(idx) {
 
 function drawQuestions() {
   if ($('q-context-info')) {
-    const lessonBit = s.meta.lessonTitle ? ` • درس: ${s.meta.lessonTitle}` : '';
-    const unitBit = (s.meta.unitIds || []).length ? ` • ${s.meta.unitIds.length} وحدة` : '';
-    $('q-context-info').textContent = `المادة: ${s.meta.subject} • الصف: ${s.meta.grade} • فصل ${s.meta.semester}${unitBit}${lessonBit} (${s.meta.type})`;
+    const unitBit = (s.meta.unitIds || []).length ? ` · ${s.meta.unitIds.length} وحدة` : '';
+    $('q-context-info').textContent = `${s.meta.subject} · ${s.meta.grade} · فصل ${s.meta.semester}${unitBit}`;
   }
   $('qs').innerHTML = s.q.map((q, i) => `
     <div class="question" data-qidx="${i}">
       <div class="q-header">
         <div class="q-title-row">
-          <span class="q-num-pill">السؤال ${i + 1}</span>
+          <span class="q-num-pill">${i + 1}</span>
           <div class="q-actions">
-            <button type="button" class="secondary small-btn" onclick="moveQuestion(${i},-1)" ${i === 0 ? 'disabled' : ''} title="تحريك لأعلى">↑</button>
-            <button type="button" class="secondary small-btn" onclick="moveQuestion(${i},1)" ${i === s.q.length - 1 ? 'disabled' : ''} title="تحريك لأسفل">↓</button>
-            <button type="button" class="secondary small-btn" onclick="duplicateQuestion(${i})" title="تكرار">نسخ</button>
-            <button type="button" class="danger small-btn" onclick="deleteQuestion(${i})" title="حذف">حذف</button>
+            <button type="button" class="icon-chip" onclick="moveQuestion(${i},-1)" ${i === 0 ? 'disabled' : ''} title="لأعلى" aria-label="لأعلى">↑</button>
+            <button type="button" class="icon-chip" onclick="moveQuestion(${i},1)" ${i === s.q.length - 1 ? 'disabled' : ''} title="لأسفل" aria-label="لأسفل">↓</button>
+            <button type="button" class="icon-chip" onclick="duplicateQuestion(${i})" title="نسخ" aria-label="نسخ">⧉</button>
+            <button type="button" class="icon-chip danger-chip" onclick="deleteQuestion(${i})" title="حذف" aria-label="حذف">✕</button>
           </div>
         </div>
         <div class="q-meta-controls">
           <div><label>النوع</label><select title="نوع السؤال" onchange="changeQType(${i}, this.value)">${optionsHTML(Q_TYPES, q.type)}</select></div>
-          <div><label>الصعوبة</label><select title="الصعوبة" onchange="s.q[${i}].difficulty=this.value;saveAll()">${optionsHTML(DIFFICULTIES, q.difficulty)}</select></div>
           <div><label>الدرجة</label><input type="number" min="0" step="0.5" value="${esc(q.mark)}" oninput="s.q[${i}].mark=Number(this.value)||0;saveAll()"></div>
-          <div><label>سطور الإجابة</label><input type="number" min="0" max="30" placeholder="${AUTO_NO_LINE_TYPES.has(q.type) ? 0 : s.style.lines}" value="${q.lines === null ? '' : esc(q.lines)}" oninput="s.q[${i}].lines=this.value===''?null:Math.max(0,Number(this.value)||0);saveAll()"></div>
         </div>
+        <details class="q-advanced">
+          <summary>خيارات إضافية</summary>
+          <div class="q-meta-controls q-meta-advanced">
+            <div><label>الصعوبة</label><select title="الصعوبة" onchange="s.q[${i}].difficulty=this.value;saveAll()">${optionsHTML(DIFFICULTIES, q.difficulty)}</select></div>
+            <div><label>سطور الإجابة</label><input type="number" min="0" max="30" placeholder="${AUTO_NO_LINE_TYPES.has(q.type) ? 0 : s.style.lines}" value="${q.lines === null ? '' : esc(q.lines)}" oninput="s.q[${i}].lines=this.value===''?null:Math.max(0,Number(this.value)||0);saveAll()"></div>
+          </div>
+        </details>
       </div>
 
       <label>نص السؤال</label>
@@ -1638,40 +1642,48 @@ function execFmt(cmd, val = null) {
 }
 
 function initToolbar() {
-  const buttons = [
-    ['عريض', () => execFmt('bold')],
-    ['مائل', () => execFmt('italic')],
-    ['تسطير', () => execFmt('underline')],
-    ['x²', () => execFmt('superscript')],
-    ['x₂', () => execFmt('subscript')],
-    ['مسح التنسيق', () => execFmt('removeFormat')],
-    ['رموز علمية', openSymbolsModal],
-    ['معادلة رياضية', () => openMathEqModal('math')],
-    ['معادلة فيزيائية', () => openMathEqModal('physics')],
-    ['معادلة كيميائية', openChemEqModal],
-    ['جدول', openTableModal],
-    ['صورة', openImageModal],
-    ['فراغ', () => insertAtCursor(' ........................ ')],
-    ['لون النص', openColorModal],
-    ['إملاء صوتي', startVoiceDictation]
+  const primary = [
+    ['ع', () => execFmt('bold'), 'عريض'],
+    ['م', () => execFmt('italic'), 'مائل'],
+    ['ت', () => execFmt('underline'), 'تسطير'],
+    ['صورة', openImageModal, 'إدراج صورة'],
+    ['فراغ', () => insertAtCursor(' ........................ '), 'فراغ إجابة'],
+    ['إملاء', startVoiceDictation, 'إملاء صوتي']
+  ];
+  const more = [
+    ['x²', () => execFmt('superscript'), 'أس'],
+    ['x₂', () => execFmt('subscript'), 'دليل'],
+    ['مسح تنسيق', () => execFmt('removeFormat'), 'مسح التنسيق'],
+    ['رموز', openSymbolsModal, 'رموز علمية'],
+    ['معادلة', () => openMathEqModal('math'), 'معادلة رياضية'],
+    ['فيزياء', () => openMathEqModal('physics'), 'معادلة فيزيائية'],
+    ['كيمياء', openChemEqModal, 'معادلة كيميائية'],
+    ['جدول', openTableModal, 'جدول'],
+    ['لون', openColorModal, 'لون النص']
   ];
 
-  const tb = $('toolbar');
-  tb.innerHTML = '';
-  buttons.forEach(([label, fn]) => {
-    const b = document.createElement('button');
-    b.type = 'button';
-    b.className = 'secondary small-btn';
-    b.textContent = label;
-    b.onmousedown = (e) => e.preventDefault();
-    b.onclick = fn;
-    tb.appendChild(b);
-  });
+  const fillToolbar = (el, items, compact) => {
+    if (!el) return;
+    el.innerHTML = '';
+    items.forEach(([label, fn, title]) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = compact ? 'tool-chip' : 'secondary small-btn';
+      b.textContent = label;
+      b.title = title || label;
+      b.onmousedown = (e) => e.preventDefault();
+      b.onclick = fn;
+      el.appendChild(b);
+    });
+  };
 
-  // شريط التشكيل السريع
+  fillToolbar($('toolbar'), primary, true);
+  fillToolbar($('toolbar-more'), more, false);
+
   const marks = ['َ', 'ُ', 'ِ', 'ْ', 'ّ', 'ً', 'ٌ', 'ٍ', 'آ', 'أ', 'إ', 'ة', 'ى'];
   const bar = $('tashkeel-bar');
-  bar.innerHTML = '<span class="muted">تشكيل سريع:</span>';
+  if (!bar) return;
+  bar.innerHTML = '';
   marks.forEach((m) => {
     const b = document.createElement('button');
     b.type = 'button';
@@ -2051,15 +2063,169 @@ function openColorModal() {
   });
 }
 
+const voiceState = {
+  rec: null,
+  listening: false,
+  wantListen: false,
+  draft: '',
+  interim: ''
+};
+
 function startVoiceDictation() {
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) return toast('المتصفح لا يدعم الإملاء الصوتي (جرّب Chrome / Edge)', 'warn');
+  openVoicePanel();
+}
+
+function openVoicePanel() {
+  const panel = $('voice-panel');
+  if (!panel) return;
+  panel.hidden = false;
+  updateVoiceUI();
+}
+
+function closeVoicePanel() {
+  stopVoiceDictation();
+  const panel = $('voice-panel');
+  if (panel) panel.hidden = true;
+}
+
+function onVoiceLangChange() {
+  if (voiceState.wantListen) {
+    stopVoiceDictation();
+    startVoiceListening();
+  }
+}
+
+function toggleVoiceDictation() {
+  if (voiceState.wantListen) stopVoiceDictation(false);
+  else startVoiceListening();
+}
+
+function startVoiceListening() {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
   if (!SR) return toast('المتصفح لا يدعم الإملاء الصوتي', 'warn');
+
+  // أعد إنشاء الجلسة دائماً لاستقرار المتصفح
+  try { voiceState.rec?.abort?.(); } catch (_) {}
   const rec = new SR();
-  rec.lang = 'ar-SY';
-  toast('تحدث الآن...', 'info');
-  rec.onresult = (e) => insertAtCursor(esc(e.results[0][0].transcript) + ' ');
-  rec.onerror = () => toast('تعذر التعرف على الصوت', 'err');
-  rec.start();
+  voiceState.rec = rec;
+  voiceState.wantListen = true;
+  rec.lang = ($('voice-lang')?.value) || 'ar-SY';
+  rec.continuous = true;
+  rec.interimResults = true;
+  rec.maxAlternatives = 1;
+
+  rec.onstart = () => {
+    voiceState.listening = true;
+    updateVoiceUI();
+  };
+
+  rec.onresult = (e) => {
+    let interim = '';
+    let finalized = '';
+    for (let i = e.resultIndex; i < e.results.length; i++) {
+      const t = e.results[i][0]?.transcript || '';
+      if (e.results[i].isFinal) finalized += t;
+      else interim += t;
+    }
+    if (finalized) {
+      voiceState.draft = `${voiceState.draft}${voiceState.draft && !/\s$/.test(voiceState.draft) ? ' ' : ''}${finalized.trim()} `.replace(/\s+/g, ' ');
+    }
+    voiceState.interim = interim.trim();
+    updateVoiceUI();
+  };
+
+  rec.onerror = (ev) => {
+    const err = ev?.error || '';
+    if (err === 'aborted' || err === 'no-speech') return;
+    if (err === 'not-allowed') {
+      voiceState.wantListen = false;
+      toast('يرجى السماح باستخدام الميكروفون', 'err');
+      updateVoiceUI();
+      return;
+    }
+    toast('تعذر التعرف على الصوت — يمكنك إعادة البدء', 'warn');
+  };
+
+  // Chrome يوقف الجلسة أحياناً بعد صمت؛ نعيد التشغيل طالما المستخدم لم يوقف
+  rec.onend = () => {
+    voiceState.listening = false;
+    if (voiceState.wantListen) {
+      setTimeout(() => {
+        if (!voiceState.wantListen) return;
+        try { voiceState.rec?.start(); } catch (_) {}
+      }, 180);
+    }
+    updateVoiceUI();
+  };
+
+  try {
+    rec.start();
+    toast('الاستماع مستمر — أوقف عند الانتهاء', 'ok');
+  } catch (_) {
+    voiceState.wantListen = false;
+    toast('تعذر بدء الإملاء الصوتي', 'err');
+  }
+  updateVoiceUI();
+}
+
+function stopVoiceDictation() {
+  voiceState.wantListen = false;
+  voiceState.listening = false;
+  voiceState.interim = '';
+  try { voiceState.rec?.stop?.(); } catch (_) {}
+  try { voiceState.rec?.abort?.(); } catch (_) {}
+  updateVoiceUI();
+}
+
+function clearVoiceDraft() {
+  voiceState.draft = '';
+  voiceState.interim = '';
+  updateVoiceUI();
+  toast('تم مسح نص الإملاء', 'info');
+}
+
+function insertVoiceDraft() {
+  const text = `${voiceState.draft}${voiceState.interim ? ' ' + voiceState.interim : ''}`.trim();
+  if (!text) return toast('لا يوجد نص لإدراجه بعد', 'warn');
+  insertAtCursor(esc(text) + ' ');
+  voiceState.draft = '';
+  voiceState.interim = '';
+  updateVoiceUI();
+  toast('تم إدراج النص في السؤال', 'ok');
+}
+
+function updateVoiceUI() {
+  const panel = $('voice-panel');
+  if (!panel || panel.hidden) return;
+  const pulse = $('voice-pulse');
+  const label = $('voice-status-label');
+  const hint = $('voice-hint');
+  const live = $('voice-live');
+  const btn = $('btn-voice-toggle');
+
+  if (pulse) pulse.classList.toggle('is-on', !!voiceState.wantListen);
+  if (label) label.textContent = voiceState.wantListen
+    ? (voiceState.listening ? 'يستمع الآن…' : 'يعيد الاتصال…')
+    : 'الإملاء الصوتي';
+  if (hint) {
+    hint.textContent = voiceState.wantListen
+      ? 'تحدّث بحرية. النص يظهر أدناه، والجلسة لا تتوقف إلا بزر «إيقاف».'
+      : 'اضغط «ابدأ الاستماع» ثم تحدّث. يمكنك الإيقاف والإدراج متى شئت.';
+  }
+  if (live) {
+    const finalPart = esc(voiceState.draft.trim());
+    const interimPart = voiceState.interim ? `<span class="voice-interim">${esc(voiceState.interim)}</span>` : '';
+    live.innerHTML = (finalPart || interimPart)
+      ? `${finalPart}${finalPart && interimPart ? ' ' : ''}${interimPart}`
+      : '<span class="muted">النص المباشر سيظهر هنا…</span>';
+  }
+  if (btn) {
+    btn.textContent = voiceState.wantListen ? 'إيقاف الاستماع' : 'ابدأ الاستماع';
+    btn.classList.toggle('primary', !voiceState.wantListen);
+    btn.classList.toggle('danger', !!voiceState.wantListen);
+  }
 }
 
 // =========================================
@@ -3690,6 +3856,52 @@ const SPLASH_PAGES = [
 ];
 
 let splashIdx = 0;
+let splashAudioCtx = null;
+
+function getSplashAudioCtx() {
+  const AC = window.AudioContext || window.webkitAudioContext;
+  if (!AC) return null;
+  if (!splashAudioCtx) splashAudioCtx = new AC();
+  return splashAudioCtx;
+}
+
+/** نغمة ترحيبية خفيفة (بدون ملف صوتي خارجي) */
+async function playSplashTone(kind = 'welcome') {
+  try {
+    const ctx = getSplashAudioCtx();
+    if (!ctx) return;
+    if (ctx.state === 'suspended') await ctx.resume();
+    const now = ctx.currentTime;
+    const master = ctx.createGain();
+    master.gain.setValueAtTime(0.0001, now);
+    master.connect(ctx.destination);
+
+    const notes = kind === 'welcome'
+      ? [{ f: 523.25, t: 0, d: 0.22 }, { f: 659.25, t: 0.14, d: 0.22 }, { f: 783.99, t: 0.28, d: 0.38 }]
+      : kind === 'next'
+        ? [{ f: 659.25, t: 0, d: 0.12 }, { f: 783.99, t: 0.08, d: 0.16 }]
+        : [{ f: 392.0, t: 0, d: 0.18 }, { f: 523.25, t: 0.12, d: 0.28 }];
+
+    const peak = kind === 'welcome' ? 0.085 : 0.05;
+    master.gain.linearRampToValueAtTime(peak, now + 0.04);
+    const endAt = now + notes[notes.length - 1].t + notes[notes.length - 1].d + 0.08;
+    master.gain.exponentialRampToValueAtTime(0.0001, endAt);
+
+    notes.forEach((n) => {
+      const osc = ctx.createOscillator();
+      const g = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(n.f, now + n.t);
+      g.gain.setValueAtTime(0.0001, now + n.t);
+      g.gain.linearRampToValueAtTime(1, now + n.t + 0.03);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + n.t + n.d);
+      osc.connect(g);
+      g.connect(master);
+      osc.start(now + n.t);
+      osc.stop(now + n.t + n.d + 0.02);
+    });
+  } catch (_) { /* تجاهل قيود التشغيل التلقائي */ }
+}
 
 function renderSplash() {
   const p = SPLASH_PAGES[splashIdx];
@@ -3721,7 +3933,23 @@ function renderSplash() {
 function openSplash(idx = 0) {
   splashIdx = idx;
   renderSplash();
-  $('splash-overlay').hidden = false;
+  const overlay = $('splash-overlay');
+  overlay.hidden = false;
+  let tonePlayed = false;
+  const tryTone = () => {
+    if (tonePlayed) return;
+    tonePlayed = true;
+    playSplashTone('welcome');
+  };
+  tryTone();
+  // إن منع المتصفح التشغيل التلقائي تُشغَّل النغمة مع أول لمسة
+  overlay.addEventListener('pointerdown', () => {
+    const ctx = getSplashAudioCtx();
+    if (ctx && ctx.state === 'suspended') {
+      tonePlayed = false;
+      tryTone();
+    }
+  }, { once: true });
 }
 
 function stepSplash(dir) {
@@ -3731,9 +3959,11 @@ function stepSplash(dir) {
   }
   splashIdx = Math.max(0, Math.min(SPLASH_PAGES.length - 1, splashIdx + dir));
   renderSplash();
+  playSplashTone(dir > 0 ? 'next' : 'back');
 }
 
 async function closeSplash() {
+  playSplashTone('back');
   $('splash-overlay').hidden = true;
   await dbSet('sySplashDone', true);
 }
@@ -3764,9 +3994,8 @@ async function toggleTheme() {
   bindEvents();
   showTab('setup');
 
-  if (!(await dbGet('sySplashDone'))) {
-    openSplash(0);
-  }
+  // السبلاش التعريفي مع الشرح عند كل تشغيل
+  openSplash(0);
 
   if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
     navigator.serviceWorker.register('./sw.js').catch(() => {});

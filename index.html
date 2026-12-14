@@ -98,24 +98,31 @@
         </section>
 
         <!-- 2. محرر الأسئلة -->
-        <section id="questions" class="card" hidden>
-          <div class="section-head">
-            <div>
+        <section id="questions" class="card q-editor-card" hidden>
+          <div class="section-head q-editor-head">
+            <div class="q-editor-title">
               <h2>محرر الأسئلة</h2>
-              <p id="q-context-info" class="muted" style="margin:2px 0 0"></p>
+              <p id="q-context-info" class="muted q-context-info"></p>
             </div>
-            <div class="tools">
-              <button type="button" class="secondary small-btn" onclick="undo()" id="btn-undo" title="تراجع (Ctrl+Z)">↶ تراجع</button>
-              <button type="button" class="secondary small-btn" onclick="redo()" id="btn-redo" title="إعادة (Ctrl+Y)">↷ إعادة</button>
-              <button type="button" onclick="openAddQuestionModal()">+ إضافة سؤال</button>
+            <div class="q-editor-actions">
+              <button type="button" class="icon-chip" onclick="undo()" id="btn-undo" title="تراجع (Ctrl+Z)" aria-label="تراجع">↶</button>
+              <button type="button" class="icon-chip" onclick="redo()" id="btn-redo" title="إعادة (Ctrl+Y)" aria-label="إعادة">↷</button>
+              <button type="button" class="primary q-add-btn desktop-only-inline" onclick="openAddQuestionModal()">+ سؤال</button>
             </div>
           </div>
-          <div class="toolbar-sticky">
-            <div class="tools" id="toolbar"></div>
-            <div class="tashkeel-bar" id="tashkeel-bar" aria-label="التشكيل السريع"></div>
+          <div class="toolbar-sticky q-toolbar-wrap">
+            <div class="tools q-toolbar-main" id="toolbar"></div>
+            <details class="q-more-tools">
+              <summary>المزيد من الأدوات</summary>
+              <div class="tools" id="toolbar-more"></div>
+            </details>
+            <details class="q-tashkeel-details">
+              <summary>تشكيل سريع</summary>
+              <div class="tashkeel-bar" id="tashkeel-bar" aria-label="التشكيل السريع"></div>
+            </details>
           </div>
-          <div id="qs"></div>
-          <div class="tools" style="margin-top:14px">
+          <div id="qs" class="q-list"></div>
+          <div class="tools q-add-footer desktop-only-flex">
             <button type="button" onclick="openAddQuestionModal()">+ إضافة سؤال جديد</button>
           </div>
         </section>
@@ -356,6 +363,34 @@
       <div id="modal-body" class="modal-body"></div>
       <div id="modal-foot" class="modal-foot"></div>
     </div>
+  </div>
+
+  <!-- لوحة تحكم الإملاء الصوتي -->
+  <div id="voice-panel" class="voice-panel" hidden>
+    <div class="voice-panel-head">
+      <div class="voice-status-wrap">
+        <span id="voice-pulse" class="voice-pulse" aria-hidden="true"></span>
+        <strong id="voice-status-label">الإملاء الصوتي</strong>
+      </div>
+      <button type="button" class="secondary small-btn" onclick="closeVoicePanel()" title="إغلاق">✕</button>
+    </div>
+    <p id="voice-hint" class="voice-hint muted">اضغط «ابدأ» ثم تحدّث. يبقى الاستماع حتى توقفّه أنت.</p>
+    <div id="voice-live" class="voice-live" aria-live="polite"></div>
+    <div class="voice-panel-actions">
+      <button type="button" id="btn-voice-toggle" class="primary" onclick="toggleVoiceDictation()">ابدأ الاستماع</button>
+      <button type="button" class="secondary" onclick="insertVoiceDraft()">إدراج النص</button>
+      <button type="button" class="secondary" onclick="clearVoiceDraft()">مسح</button>
+    </div>
+    <label class="voice-lang-row">
+      <span>اللغة</span>
+      <select id="voice-lang" onchange="onVoiceLangChange()">
+        <option value="ar-SY" selected>العربية (سورية)</option>
+        <option value="ar-SA">العربية (السعودية)</option>
+        <option value="ar-EG">العربية (مصر)</option>
+        <option value="en-US">English (US)</option>
+        <option value="fr-FR">Français</option>
+      </select>
+    </label>
   </div>
 
   <!-- إشعارات سريعة -->

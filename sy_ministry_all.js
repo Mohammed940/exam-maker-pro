@@ -202,17 +202,6 @@ function composePhilosophyMinistryExam(grade) {
   ];
 }
 
-function composeCivicsMinistryExam(grade) {
-  return [
-    _mq({ type: 'اختيار من متعدد', mark: 12, text: '<strong>أولاً:</strong> المواطنة تعني:', options: ['حقوقاً وواجبات', 'حقوقاً بلا واجبات', 'واجبات بلا حقوق', 'لا شيء'], correctIndex: 0, answer: 'حقوقاً وواجبات' }),
-    _mq({ type: 'اختيار من متعدد', mark: 12, text: 'حب الوطن يظهر عبر:', options: ['العمل والإخلاص', 'الإضرار بالمرافق', 'الفوضى', 'الإشاعات'], correctIndex: 0, answer: 'العمل والإخلاص' }),
-    _mq({ type: 'أكمل الفراغ', mark: 16, text: '<strong>ثانياً:</strong> من واجبات المواطن احترام ...... والمحافظة على ......', answer: 'القانون — الممتلكات العامة' }),
-    _mq({ type: 'صح أو خطأ', mark: 15, text: '<strong>ثالثاً:</strong><br>1) المشاركة الإيجابية تقوي المجتمع.<br>2) التمييز بين المواطنين محمود.', answer: '1) صح — 2) غلط' }),
-    _mq({ type: 'علل', mark: 20, text: '<strong>رابعاً — علل:</strong> أهمية الوحدة الوطنية.', answer: 'قوة المجتمع واستقراره' }),
-    _mq({ type: 'مقالي', mark: 25, text: '<strong>خامساً:</strong> اكتب عن دور الشباب في بناء الوطن.', answer: 'أمثلة عملية', lines: 10 })
-  ];
-}
-
 function composeITMinistryExam(grade) {
   const s = _st(grade);
   if (s === 'c1' || s === 'c2a') {
@@ -292,7 +281,6 @@ function composeMinistryExamForSubject(subject, grade, selectedUnits) {
     case 'التاريخ': return composeHistoryMinistryExam(grade);
     case 'الجغرافيا': return composeGeoMinistryExam(grade);
     case 'الفلسفة': return composePhilosophyMinistryExam(grade);
-    case 'التربية الوطنية': return composeCivicsMinistryExam(grade);
     case 'المعلوماتية': return composeITMinistryExam(grade);
     case 'التربية الفنية': return composeArtMinistryExam(grade);
     case 'الموسيقا': return composeMusicMinistryExam(grade);

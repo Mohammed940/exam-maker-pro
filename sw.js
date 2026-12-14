@@ -1,4 +1,4 @@
-const CACHE_NAME = 'exam-maker-pro-v58';
+const CACHE_NAME = 'exam-maker-pro-v62';
 const ASSETS = [
   './',
   './index.html',

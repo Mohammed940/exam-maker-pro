@@ -670,7 +670,7 @@ function getLessonBoundTemplate(grade, subject, lesson) {
     ];
   }
 
-  if (['التاريخ', 'الجغرافيا', 'الفلسفة', 'التربية الوطنية', 'الدراسات الاجتماعية'].includes(subject)) {
+  if (['التاريخ', 'الجغرافيا', 'الفلسفة', 'الدراسات الاجتماعية'].includes(subject)) {
     return [
       { type: 'اختيار من متعدد', weight: 25, text: `أولاً: اختر الصحيح في «${lesson?.title || 'الدرس'}»:` },
       { type: 'علل', weight: 25, text: `ثانياً: علل ما يأتي ${about}:` },
