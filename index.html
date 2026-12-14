@@ -1,0 +1,374 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#18181b">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="امتحاناتي">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="application-name" content="امتحاناتي">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+  <link rel="icon" type="image/png" sizes="48x48" href="icons/favicon-48.png">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="mask-icon" href="icons/logo.svg" color="#18181b">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <title>امتحاناتي — المنهاج السوري</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="app-header">
+    <div class="header-main">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <img src="icons/logo.svg" width="36" height="36" alt="">
+        </div>
+        <div>
+          <h1>امتحاناتي</h1>
+          <small>المنهاج السوري</small>
+        </div>
+      </div>
+      <div class="header-actions">
+        <div class="header-meta" aria-live="polite">
+          <span id="stat-questions">0 سؤال</span>
+          <span class="dot" aria-hidden="true"></span>
+          <span id="stat-marks" class="stat-marks">0 / 100 درجة</span>
+          <span class="dot" aria-hidden="true"></span>
+          <span id="stat-save" class="stat-save is-ok">محفوظ</span>
+        </div>
+        <div class="header-btns">
+          <button id="btn-theme" class="icon-btn" type="button" onclick="toggleTheme()" title="تبديل الوضع" aria-label="تبديل الوضع">ليلي</button>
+          <button id="btn-splash" class="icon-btn" type="button" onclick="openSplash(0)" title="دليل الاستخدام" aria-label="دليل">دليل</button>
+          <button id="btn-split" class="ghost-btn" type="button" title="معاينة حية بجانب المحرر">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="12" y1="3" x2="12" y2="21"/></svg>
+            معاينة
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <div class="app-shell">
+    <aside class="sidebar">
+      <nav id="nav" class="app-nav" aria-label="التنقل الرئيسي"></nav>
+      <div class="dev-credit">برمجة وتطوير<br><strong>م. محمد شعبان ريمه</strong></div>
+    </aside>
+
+    <div id="workspace" class="workspace">
+      <main id="main-col" class="main-col">
+        <!-- 1. بيانات الامتحان -->
+        <section id="setup" class="card">
+          <div class="section-head">
+            <div>
+              <h2>بيانات الامتحان والرأسية</h2>
+              <p class="muted" style="margin:2px 0 0">أدخل بيانات المدرسة والمادة لتوليد الرأسية السورية تلقائياً</p>
+            </div>
+            <div class="tools">
+              <button type="button" class="secondary small-btn" onclick="saveSchoolProfile()">حفظ بيانات المدرسة</button>
+              <button type="button" onclick="applyTemplate()">توليد نموذج من الوحدات</button>
+            </div>
+          </div>
+          <div class="preset-bar">
+            <div class="form-group-title">نماذج جاهزة</div>
+            <div class="preset-chips" id="preset-chips">
+              <button type="button" class="preset-chip" data-preset="quiz" onclick="applyExamPreset('quiz')">مذاكرة</button>
+              <button type="button" class="preset-chip" data-preset="midterm" onclick="applyExamPreset('midterm')">فصلي</button>
+              <button type="button" class="preset-chip" data-preset="ninth" onclick="applyExamPreset('ninth')">تاسع</button>
+              <button type="button" class="preset-chip" data-preset="bac_sci" onclick="applyExamPreset('bac_sci')">بكالوريا علمي</button>
+              <button type="button" class="preset-chip" data-preset="bac_lit" onclick="applyExamPreset('bac_lit')">بكالوريا أدبي</button>
+            </div>
+          </div>
+          <div class="grid" id="fields"></div>
+          <datalist id="sy-districts"></datalist>
+          <div class="logo-row">
+            <div style="flex:1;min-width:220px">
+              <label for="logo">شعار المدرسة (اختياري)</label>
+              <input type="file" accept="image/*" id="logo">
+            </div>
+            <div id="logo-preview-wrap" class="logo-preview-wrap" hidden>
+              <img id="logo-preview" alt="شعار المدرسة">
+              <button type="button" class="secondary small-btn" onclick="removeLogo()">إزالة الشعار</button>
+            </div>
+          </div>
+          <p class="muted" style="margin-top:12px">حدّد <strong>الفصل</strong> ثم اختر <strong>الوحدات المضمّنة</strong> وولّد نموذجاً بأسئلة مكتملة بأسلوب وزاري (تدريبي أصلي). لا يُنسخ نص أوراق الدورات الرسمية المحمية.</p>
+        </section>
+
+        <!-- 2. محرر الأسئلة -->
+        <section id="questions" class="card" hidden>
+          <div class="section-head">
+            <div>
+              <h2>محرر الأسئلة</h2>
+              <p id="q-context-info" class="muted" style="margin:2px 0 0"></p>
+            </div>
+            <div class="tools">
+              <button type="button" class="secondary small-btn" onclick="undo()" id="btn-undo" title="تراجع (Ctrl+Z)">↶ تراجع</button>
+              <button type="button" class="secondary small-btn" onclick="redo()" id="btn-redo" title="إعادة (Ctrl+Y)">↷ إعادة</button>
+              <button type="button" onclick="openAddQuestionModal()">+ إضافة سؤال</button>
+            </div>
+          </div>
+          <div class="toolbar-sticky">
+            <div class="tools" id="toolbar"></div>
+            <div class="tashkeel-bar" id="tashkeel-bar" aria-label="التشكيل السريع"></div>
+          </div>
+          <div id="qs"></div>
+          <div class="tools" style="margin-top:14px">
+            <button type="button" onclick="openAddQuestionModal()">+ إضافة سؤال جديد</button>
+          </div>
+        </section>
+
+        <!-- 3. القرآن الكريم والشعر -->
+        <section id="library" class="card" hidden>
+          <h2>القرآن الكريم والشعر</h2>
+          <div class="subcard">
+            <h3>البحث في القرآن الكريم</h3>
+            <p class="muted">ابحث عبر AlQuran Cloud عند توفر الإنترنت، أو استورد ملف Tanzil نصي بصيغة <code>سورة|آية|نص</code> للعمل دون اتصال.</p>
+            <div class="grid">
+              <div>
+                <label for="qfile">استيراد ملف Tanzil (.txt)</label>
+                <input type="file" id="qfile" accept=".txt">
+              </div>
+              <div>
+                <label for="query">كلمات البحث أو رقم السورة:الآية (مثال 2:255)</label>
+                <div class="inline-row">
+                  <input id="query" placeholder="اكتب كلمة أو 1:1">
+                  <button type="button" onclick="searchQuran()">بحث</button>
+                </div>
+              </div>
+            </div>
+            <div id="results" class="results-list"></div>
+          </div>
+
+          <div class="subcard">
+            <h3>إدراج أبيات شعرية</h3>
+            <p class="muted" style="margin:0 0 12px">اكتب اسم الشاعر فقط؛ يُجلب ديوانه ثم تختار القصيدة والأبيات.</p>
+            <div class="grid">
+              <div>
+                <label for="poet">اسم الشاعر</label>
+                <div class="inline-row">
+                  <input id="poet" list="poet-suggestions" placeholder="مثال: المتنبي" autocomplete="off">
+                  <button type="button" id="btn-poet-search" onclick="searchPoetPoems()">بحث</button>
+                </div>
+                <datalist id="poet-suggestions"></datalist>
+              </div>
+              <div>
+                <label for="poem-style">نظام التنسيق</label>
+                <select id="poem-style">
+                  <option value="hemistich">شعر عمودي (صدر وعجز)</option>
+                  <option value="free">شعر حر / أسطر متمركزة</option>
+                </select>
+              </div>
+            </div>
+            <div id="poet-match-box" class="poem-panel" hidden>
+              <label for="poet-pick">اختر الشاعر</label>
+              <select id="poet-pick"></select>
+            </div>
+            <div id="poem-list-box" class="poem-panel" hidden>
+              <label for="poem-pick">اختر القصيدة</label>
+              <select id="poem-pick"><option value="">—</option></select>
+              <button type="button" class="secondary small-btn" id="btn-poems-more" hidden onclick="loadMorePoetPoems()">تحميل المزيد من القصائد</button>
+            </div>
+            <div id="verse-list-box" class="poem-panel" hidden>
+              <div class="poem-verse-head">
+                <label>اختر الأبيات</label>
+                <div class="tools">
+                  <button type="button" class="secondary small-btn" onclick="toggleAllVerses(true)">تحديد الكل</button>
+                  <button type="button" class="secondary small-btn" onclick="toggleAllVerses(false)">إلغاء التحديد</button>
+                </div>
+              </div>
+              <div id="verse-list" class="verse-list"></div>
+              <div id="poem-preview-box" class="poem-preview-box" hidden>
+                <div class="poem-preview-meta">
+                  <strong>معاينة الإدراج</strong>
+                  <span id="poem-preview-count" class="muted"></span>
+                </div>
+                <div id="poem-preview" class="poem-preview"></div>
+              </div>
+            </div>
+            <div class="tools" style="margin-top:12px">
+              <button type="button" onclick="insertSelectedPoemVerses()">إدراج الأبيات المحددة</button>
+            </div>
+            <details class="poem-manual">
+              <summary>إدخال يدوي (اختياري)</summary>
+              <label for="poem">الأبيات — في العمودي افصل الصدر عن العجز بـ //</label>
+              <textarea id="poem" rows="3" placeholder="على قدر أهل العزم تأتي العزائم // وتأتي على قدر الكرام المكارم"></textarea>
+              <div class="tools" style="margin-top:8px">
+                <button type="button" class="secondary" onclick="insertPoem()">إدراج النص اليدوي</button>
+              </div>
+            </details>
+          </div>
+        </section>
+
+        <!-- 4. تنسيق الورقة -->
+        <section id="format" class="card" hidden>
+          <div class="section-head">
+            <div>
+              <h2>تنسيق الورقة والطباعة</h2>
+              <p class="muted" style="margin:2px 0 0">تحكم في الخطوط، الإطار السوري، التخطيط، والتذييل</p>
+            </div>
+          </div>
+          <div class="grid" id="styles"></div>
+        </section>
+
+        <!-- 5. الدرجات -->
+        <section id="marks" class="card" hidden>
+          <div class="section-head">
+            <h2>الدرجات وسلّم التوزيع</h2>
+            <div class="tools">
+              <button type="button" class="secondary" onclick="syncTotalFromSum()">اعتماد المجموع كدرجة كلية</button>
+              <button type="button" onclick="distributeMarks()">توزيع بالتساوي</button>
+            </div>
+          </div>
+          <div id="marks-summary" class="marks-summary"></div>
+          <div id="marklist"></div>
+        </section>
+
+        <!-- 6. بنك الأسئلة -->
+        <section id="bank" class="card" hidden>
+          <div class="section-head">
+            <h2>بنك الأسئلة</h2>
+            <div class="tools">
+              <button type="button" onclick="saveBank()">حفظ أسئلة الامتحان في البنك</button>
+              <button type="button" class="secondary" onclick="openGenerateModal()">اختيار أسئلة عشوائية</button>
+            </div>
+          </div>
+          <div class="form-group" style="margin-bottom:14px">
+            <div class="form-group-title">البحث والتصفية</div>
+            <div class="grid-compact filter-bar">
+              <div>
+                <label for="bank-search">بحث في البنك</label>
+                <input id="bank-search" placeholder="ابحث في نص السؤال..." oninput="drawBank()">
+              </div>
+              <div>
+                <label for="bank-grade">تصفية حسب الصف</label>
+                <select id="bank-grade" onchange="drawBank()"></select>
+              </div>
+              <div>
+                <label for="bank-subject">تصفية حسب المادة</label>
+                <select id="bank-subject" onchange="drawBank()"></select>
+              </div>
+              <div>
+                <label for="bank-type">تصفية حسب النوع</label>
+                <select id="bank-type" onchange="drawBank()"></select>
+              </div>
+            </div>
+          </div>
+          <div id="banklist"></div>
+        </section>
+
+        <!-- 7. المعاينة والتصدير -->
+        <section id="preview" class="card" hidden>
+          <div class="section-head">
+            <div>
+              <h2>المعاينة والتصدير</h2>
+              <p class="muted" style="margin:2px 0 0">اختر العرض ثم اطبع أو صدّر</p>
+            </div>
+          </div>
+          <div class="export-bar">
+            <div class="seg" role="group" aria-label="وضع المعاينة">
+              <button type="button" class="seg-btn active" id="btn-mode-q" onclick="setPreviewMode(false)">الأسئلة</button>
+              <button type="button" class="seg-btn" id="btn-mode-a" onclick="setPreviewMode(true)">الإجابات</button>
+            </div>
+            <div class="export-actions">
+              <button type="button" onclick="printExam(previewAnswers)">تصدير PDF</button>
+              <button type="button" class="secondary" onclick="exportWord(previewAnswers)">Word</button>
+              <button type="button" class="secondary" onclick="exportCSV()">CSV</button>
+              <button type="button" class="secondary" onclick="createVariant()">نموذج ب</button>
+            </div>
+          </div>
+          <div id="paper-wrap" class="paper-wrap">
+            <div id="paper" class="paper"></div>
+          </div>
+        </section>
+
+        <!-- 8. الأرشيف والنسخ الاحتياطي -->
+        <section id="archive" class="card" hidden>
+          <div class="section-head">
+            <h2>الأرشيف والنسخ الاحتياطي</h2>
+            <div class="tools">
+              <button type="button" onclick="archiveSave()">حفظ نسخة في الأرشيف</button>
+              <button type="button" class="secondary" onclick="backupJSON()">تصدير نسخة JSON</button>
+              <button type="button" class="danger" onclick="newExam()">امتحان جديد</button>
+            </div>
+          </div>
+          <label for="restore">استعادة من ملف JSON</label>
+          <input type="file" id="restore" accept=".json">
+          <div id="archives"></div>
+        </section>
+      </main>
+
+      <!-- معاينة حية جانبية (Split View) -->
+      <aside id="live-pane" class="live-pane" hidden>
+        <div class="live-pane-head">
+          <strong>معاينة حية (A4)</strong>
+          <div class="tools">
+            <button type="button" class="secondary small-btn" onclick="setPreviewMode(false)">الأسئلة</button>
+            <button type="button" class="secondary small-btn" onclick="setPreviewMode(true)">الإجابات</button>
+            <button type="button" class="secondary small-btn" onclick="printExam(previewAnswers)">تصدير PDF</button>
+          </div>
+        </div>
+        <div id="live-paper-host" class="live-paper-host"></div>
+      </aside>
+    </div>
+  </div>
+
+  <!-- زر عائم (FAB) لإضافة سؤال على الجوال -->
+  <button id="fab-add" class="fab" type="button" onclick="openAddQuestionModal()" aria-label="إضافة سؤال جديد" hidden>
+    <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+  </button>
+
+  <!-- شريط التنقل السفلي (Android Bottom Navigation) -->
+  <nav id="bottom-nav" class="bottom-nav" aria-label="التنقل السريع"></nav>
+
+  <!-- قائمة المزيد السفلية (Android Bottom Sheet) -->
+  <div id="more-sheet-backdrop" class="sheet-backdrop" hidden onclick="closeMoreSheet()">
+    <div class="bottom-sheet" role="dialog" aria-modal="true" aria-label="المزيد من الأدوات" onclick="event.stopPropagation()">
+      <div class="sheet-handle"></div>
+      <div class="sheet-title">أدوات إضافية</div>
+      <div id="more-sheet-grid" class="sheet-grid"></div>
+      <div class="dev-credit" style="margin-top:14px">برمجة وتطوير: <strong>م. محمد شعبان ريمه</strong></div>
+    </div>
+  </div>
+
+  <!-- 3 صفحات سبلاش تعريفية -->
+  <div id="splash-overlay" class="splash-overlay" hidden>
+    <div class="splash-card" role="dialog" aria-modal="true" aria-label="جولة تعريفية">
+      <div id="splash-slides" class="splash-slides"></div>
+      <div class="splash-dots" id="splash-dots"></div>
+      <div class="splash-actions">
+        <button type="button" id="splash-prev" class="secondary" onclick="stepSplash(-1)">السابق</button>
+        <button type="button" id="splash-next" onclick="stepSplash(1)">التالي</button>
+      </div>
+      <div class="splash-credit">تطوير وبرمجة: <strong>م. محمد شعبان ريمه</strong></div>
+    </div>
+  </div>
+
+  <!-- نافذة منبثقة مخصصة -->
+  <div id="modal-backdrop" class="modal-backdrop" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+      <div class="modal-head">
+        <h3 id="modal-title"></h3>
+        <button type="button" class="secondary small-btn" onclick="closeModal()">✕</button>
+      </div>
+      <div id="modal-body" class="modal-body"></div>
+      <div id="modal-foot" class="modal-foot"></div>
+    </div>
+  </div>
+
+  <!-- إشعارات سريعة -->
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+  <script src="assets.js"></script>
+  <script src="curriculum.js"></script>
+  <script src="sy_units.js"></script>
+  <script src="sy_figures.js"></script>
+  <script src="sy_lang_bank.js"></script>
+  <script src="sy_science_exams.js"></script>
+  <script src="sy_ministry_all.js"></script>
+  <script src="sy_exam_samples.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="امتحاناتي">
+  <rect width="512" height="512" fill="#0b1220"/>
+  <!-- ورقة امتحان -->
+  <rect x="148" y="96" width="200" height="280" rx="28" fill="#ffffff"/>
+  <!-- زاوية مطوية -->
+  <path d="M292 96h56v56c0 0-24 0-56-56z" fill="#a1a1aa"/>
+  <path d="M292 96l56 56h-28c-15.5 0-28-12.5-28-28V96z" fill="#d4d4d8"/>
+  <!-- شريط أخضر -->
+  <rect x="172" y="128" width="32" height="216" rx="10" fill="#2d6a4f"/>
+  <!-- أسطر -->
+  <rect x="224" y="168" width="88" height="12" rx="6" fill="#52525b"/>
+  <rect x="224" y="200" width="70" height="12" rx="6" fill="#52525b"/>
+  <!-- شارة الصح -->
+  <circle cx="330" cy="340" r="78" fill="#2d6a4f"/>
+  <path d="M292 340l24 24 48-52" fill="none" stroke="#ffffff" stroke-width="22" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
